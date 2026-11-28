@@ -4,9 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test tests/contrato.test.js",
-    "test:auth": "node --test tests/auth.test.cjs",
-    "test:guido5": "node --test tests/auth-regression.test.cjs",
+    "test": "node --test tests",
     "start": "node server.js",
     "dev": "node --env-file=.env --watch server.js",
     "seed": "node --env-file=.env seed.js"
