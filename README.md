@@ -199,6 +199,7 @@ confirmación y el producto deja de estar disponible.
 - `/`
 - `/productos`
 - `/productos/:id`
+- `/carrito`
 - `/contacto`
 - `/admin/crear-producto`
 - `/admin/editar-producto/:id`

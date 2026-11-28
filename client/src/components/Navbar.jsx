@@ -18,7 +18,9 @@ function Navbar({ cartCount }) {
         </ul>
       </nav>
       <div className="cart-container">
-        <a href="#" id="cart-icon">🛒</a>
+        <Link to="/carrito" id="cart-icon" aria-label="Ver carrito">
+          🛒
+        </Link>
         <span id="cart-count">{cartCount}</span>
       </div>
     </header>
