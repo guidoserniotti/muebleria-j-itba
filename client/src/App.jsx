@@ -8,24 +8,54 @@ import ProductoDetalle from './pages/ProductoDetalle';
 import Contacto from './pages/Contacto';
 import CrearProducto from './pages/CrearProducto';
 import EditProduct from './components/EditProduct';
+import Carrito from './pages/Carrito';
+import MisPedidos from './pages/MisPedidos';
 import NotFound from './pages/NotFound';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
 function App() {
   const [carrito, setCarrito] = useState([]);
 
-  // Santi usalo desde el detalle; 
   const agregarAlCarrito = (producto) => {
-    setCarrito((carritoActual) => [...carritoActual, producto]);
+    setCarrito((carritoActual) => {
+      const productoExistente = carritoActual.find(
+        (item) => item._id === producto._id,
+      );
+
+      if (!productoExistente) {
+        return [...carritoActual, { ...producto, cantidad: 1 }];
+      }
+
+      return carritoActual.map((item) =>
+        item._id === producto._id
+          ? { ...item, cantidad: (item.cantidad ?? 1) + 1 }
+          : item,
+      );
+    });
   };
+
+  const cartCount = carrito.reduce(
+    (cantidad, producto) => cantidad + (producto.cantidad ?? 1),
+    0,
+  );
 
   return (
     <div className="App">
-      <Navbar cartCount={carrito.length} />
+      <Navbar cartCount={cartCount} />
       <main>
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/productos" element={<Catalogo />} />
+          <Route
+            path="/carrito"
+            element={
+              <Carrito
+                carrito={carrito}
+                onVaciarCarrito={() => setCarrito([])}
+              />
+            }
+          />
+          <Route path="/mis-pedidos" element={<MisPedidos />} />
           <Route
              path="/productos/:id"
              element={<ProductoDetalle onAgregarAlCarrito={agregarAlCarrito} />}

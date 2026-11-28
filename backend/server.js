@@ -5,6 +5,7 @@ import connectDB from "./db.js";
 import productosRouter from "./routes/productos.js";
 import categoriasRouter from "./routes/categorias.js";
 import usuariosRouter from "./routes/usuarios.js";
+import pedidosRouter from "./routes/pedidos.js";
 import authRouter from "./routes/auth.js";
 
 const app = express();
@@ -19,6 +20,7 @@ app.use(express.json());
 app.use("/api/productos", productosRouter);
 app.use("/api/categorias", categoriasRouter);
 app.use("/api/usuarios", usuariosRouter);
+app.use("/api/pedidos", pedidosRouter);
 app.use("/api/auth", authRouter);
 
 // Ruta no encontrada (404)
