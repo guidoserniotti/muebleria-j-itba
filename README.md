@@ -43,13 +43,11 @@ El backend prepara las siguientes rutas de productos:
 
 | Método | Ruta             | Descripción                                   |
 | ------ | ---------------- | --------------------------------------------- |
-| `GET`  | `/productos`     | Devuelve el catálogo completo.                |
-| `GET`  | `/productos/:id` | Devuelve un producto por ID o un error `404`. |
+| `GET`  | `/api/productos`     | Devuelve el catálogo completo.                |
+| `GET`  | `/api/productos/:id` | Devuelve un producto por ID o un error `404`. |
 
-La fuente actual de datos es `backend/data/productos.js`; no hay base de
-datos ni persistencia configurada todavía. La integración de la ruta de
-productos en `backend/server.js` y el renderizado completo desde `App.jsx`
-forman parte del trabajo en curso.
+Los productos, usuarios y pedidos se persisten en MongoDB mediante Mongoose.
+Las rutas de la API están montadas bajo `/api`.
 
 ## Estructura
 
@@ -89,6 +87,7 @@ Variables requeridas en `backend/.env`:
 MONGO_URI=<cadena_de_conexion>
 PORT=3001
 CLIENT_URL=http://localhost:5173
+JWT_SECRET=<secreto_aleatorio>
 ```
 
 ### Frontend
@@ -117,6 +116,14 @@ El frontend queda disponible normalmente en `http://localhost:5173`.
 | POST | `/api/productos` | Crea un producto |
 | PUT | `/api/productos/:id` | Actualiza un producto |
 | DELETE | `/api/productos/:id` | Elimina un producto |
+| POST | `/api/pedidos` | Crea un pedido con los precios actuales de la base de datos (requiere token) |
+| GET | `/api/pedidos/mis-pedidos` | Lista los pedidos del usuario autenticado (requiere token) |
+
+`POST /api/pedidos` recibe `{ "items": [{ "productoId": "...", "cantidad": 1 }] }`.
+El usuario se obtiene del token; el servidor guarda una copia del nombre y
+precio de cada producto y calcula el total, sin confiar en precios enviados
+por el cliente. Los endpoints protegidos reciben el token en
+`Authorization: Bearer <token>`.
 
 ### Cómo probar los endpoints
 
