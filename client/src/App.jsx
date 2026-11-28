@@ -9,7 +9,8 @@ import Contacto from './pages/Contacto';
 import CrearProducto from './pages/CrearProducto';
 import EditProduct from './components/EditProduct';
 import NotFound from './pages/NotFound';
-
+import Login from './pages/Login';
+import Registro from './pages/Registro';
 function App() {
   const [carrito, setCarrito] = useState([]);
 
@@ -32,6 +33,8 @@ function App() {
           <Route path="/contacto" element={<Contacto />} />
           <Route path="/admin/crear-producto" element={<CrearProducto />} />
           <Route path="/admin/editar-producto/:id" element={<EditProduct />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Registro />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
