@@ -64,7 +64,7 @@ Las rutas históricas `POST /api/usuarios/registro` y `POST /api/usuarios/login`
 
 ## Fases
 
-Una fase por pedido al agente. Después de cada fase: leer el diff, aceptar y correr `npm run test:auth`.
+Una fase por pedido al agente. Después de cada fase: leer el diff, aceptar y correr `npm test`.
 
 ### Registro y login del frontend
 

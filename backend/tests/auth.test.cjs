@@ -1,5 +1,5 @@
 // Pruebas de contrato: Autenticación (Sprint 7)
-// Se corren con:  npm run test:auth   (con el servidor prendido en otra terminal)
+// Se corren con: npm test (con el servidor prendido en otra terminal)
 //
 // NO modifiquen este archivo. Si una prueba falla, el que tiene que cambiar es el backend.
 // Si creen que la prueba está mal, escríbanlo en el .txt y avisen en el hilo.
