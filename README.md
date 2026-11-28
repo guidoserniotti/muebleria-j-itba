@@ -1,13 +1,15 @@
-# Mueblería Hermanos J
+# Mueblería Hermanos Jota
 
-Proyecto fullstack desarrollado para el curso de ITBA. Hermanos J es una
-mueblería online que presenta un catálogo de muebles para distintos ambientes
-del hogar y ofrece una base para consultar productos, ver su detalle,
-contactar al negocio y gestionar un carrito de compras.
+Proyecto fullstack desarrollado para el curso de ITBA. Hermanos Jota es una
+mueblería online con catálogo de muebles para distintos ambientes del hogar:
+permite consultar productos, ver su detalle, contactar al negocio y gestionar
+un carrito de compras.
+<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: la frase siguiente -->
+También incluye registro e inicio de sesión de usuarios, pedidos a nombre del
+cliente y un panel de administración para crear, editar y eliminar productos.
+<!-- FIN -->
 
 ## Equipo
-
-Integrantes identificados a partir de los autores y ramas del repositorio:
 
 - Abigail Chamorro
 - Guido Serniotti
@@ -15,61 +17,101 @@ Integrantes identificados a partir de los autores y ramas del repositorio:
 - Francisco Mereles
 - Santiago Noguera
 
+## Sitio en producción
+
+| Pieza | Dónde vive | Link |
+|---|---|---|
+| Frontend | Vercel | https://muebleria-j-itba.vercel.app/ |
+| Backend (API) | Render | https://muebleria-j-itba.onrender.com |
+| Base de datos | MongoDB Atlas | (privada) |
+
+Ejemplo de endpoint público: https://muebleria-j-itba.onrender.com/api/productos
+
+> **Aviso:** el backend está en el plan gratis de Render. Si pasa 15 minutos
+> sin pedidos, el servicio se duerme y **la primera carga puede tardar
+> alrededor de un minuto**. No es un error: después responde normal.
+
 ## Tecnologías
 
-- **Frontend:** React 19, JavaScript, Vite 8 y CSS.
-- **Backend:** Node.js, Express 5 y CommonJS.
+- **Frontend:** React 19, JavaScript, Vite 8, React Router y CSS.
+- **Backend:** Node.js, Express 5 y módulos ES.
+- **Base de datos:** MongoDB Atlas con Mongoose.
+<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: la línea siguiente -->
+- **Autenticación:** JWT (jsonwebtoken) y bcrypt para las contraseñas.
+<!-- FIN -->
 - **Comunicación:** CORS y API REST en JSON.
 - **Calidad y desarrollo:** ESLint y Nodemon.
+- **Deploy:** Render (backend), Vercel (frontend) y Atlas (base de datos).
+
+## Arquitectura
+
+El proyecto tiene tres piezas desplegadas por separado y conectadas por
+variables de entorno:
+
+- **Frontend (Vercel):** React + Vite. Lee la URL de la API de `VITE_API_URL`.
+  `client/vercel.json` reescribe las rutas a `index.html` para que React Router
+  funcione al recargar.
+- **Backend (Render):** Express. Expone la API REST, se conecta a la base con
+  `MONGO_URI` y acepta pedidos del frontend según `CLIENT_URL` (CORS).
+- **Base de datos (MongoDB Atlas):** guarda los datos del sitio. Acepta
+  conexiones desde cualquier IP, porque Render no tiene IP fija en el plan
+  gratis; la protegen el usuario y la contraseña del connection string.
+
+<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: el párrafo siguiente -->
+**Flujo de autenticación:** el usuario se registra o inicia sesión, el backend
+devuelve un JWT firmado con `JWT_SECRET`, el frontend lo guarda y lo envía en el
+header `Authorization: Bearer <token>`. Las rutas protegidas verifican el token
+y, para crear, editar o eliminar productos, también el rol `admin`. Las
+contraseñas se guardan hasheadas.
+<!-- FIN -->
 
 ## Funcionalidades
 
 - Catálogo de productos organizado por categorías como Living, Comedor,
   Dormitorio y Oficina.
-- Datos de productos con nombre, precio, descripción, imagen, stock y estado
-  destacado.
-- Tarjetas de producto con imagen y precio localizado para Argentina.
+- Productos con nombre, precio, descripción, imagen y stock.
 - Vista de detalle de producto con opción de añadir al carrito y confirmación
   visual de la acción.
-- Barra de navegación con enlaces a Inicio, Catálogo y Contacto.
-- Formulario de contacto con validación de nombre, email y mensaje, además de
-  estados de error y confirmación de envío.
+- Carrito de compras con contador en la barra de navegación.
+- Formulario de contacto con validación de nombre, email y mensaje.
+- Crear, editar y eliminar productos desde el sitio.
 - Middleware de logging de solicitudes con fecha, método y URL.
 - Manejo de rutas inexistentes y errores internos en el backend.
-
-## API
-
-El backend prepara las siguientes rutas de productos:
-
-| Método | Ruta             | Descripción                                   |
-| ------ | ---------------- | --------------------------------------------- |
-| `GET`  | `/productos`     | Devuelve el catálogo completo.                |
-| `GET`  | `/productos/:id` | Devuelve un producto por ID o un error `404`. |
-
-La fuente actual de datos es `backend/data/productos.js`; no hay base de
-datos ni persistencia configurada todavía. La integración de la ruta de
-productos en `backend/server.js` y el renderizado completo desde `App.jsx`
-forman parte del trabajo en curso.
+<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: las líneas siguientes (borrar solo las que falten) -->
+- Registro e inicio de sesión. La sesión se mantiene al recargar y se puede
+  cerrar con Logout.
+- Dos roles: `cliente` y `admin`. Crear, editar y eliminar productos es solo
+  para `admin`.
+- Rutas protegidas: `/perfil`, `/mis-pedidos` y `/admin/*`.
+- Finalizar compra con usuario logueado: el pedido se calcula en el backend con
+  los precios de la base, queda asociado al usuario y vacía el carrito.
+<!-- FIN -->
 
 ## Estructura
 
 ```text
 .
 ├── backend/
-│   ├── data/productos.js       # Catálogo inicial
-│   ├── middlewares/logger.js   # Registro de solicitudes
-│   ├── routes/productos.js     # Endpoints de productos
-│   └── server.js               # Servidor Express
+│   ├── data/            # Datos iniciales
+│   ├── docs/            # Documentación del backend
+│   ├── middleware/      # Logger y manejo de errores
+│   ├── models/          # Modelos de Mongoose
+│   ├── routes/          # Endpoints de la API
+│   ├── tests/           # Tests del backend
+│   ├── db.js            # Conexión a MongoDB
+│   ├── seed.js          # Carga inicial de productos
+│   └── server.js        # Servidor Express
 └── client/
-		├── public/img/products/    # Imágenes del catálogo
-		└── src/
-				├── components/         # Navbar, footer, tarjetas, detalle y contacto
-				├── styles/             # Estilos globales
-				├── App.jsx             # Composición principal
-				└── main.jsx            # Punto de entrada React
+    ├── public/img/products/   # Imágenes del catálogo
+    ├── vercel.json            # Reescritura para las rutas de React Router
+    └── src/
+        ├── components/        # Navbar, footer, tarjetas, detalle, contacto
+        ├── styles/            # Estilos globales
+        ├── App.jsx            # Composición principal y rutas
+        └── main.jsx           # Punto de entrada React
 ```
 
-## Instalación y ejecución
+## Instalación y ejecución en local
 
 Se necesitan Node.js y npm.
 
@@ -83,14 +125,6 @@ npm run seed
 npm run dev
 ```
 
-Variables requeridas en `backend/.env`:
-
-```env
-MONGO_URI=<cadena_de_conexion>
-PORT=3001
-CLIENT_URL=http://localhost:5173
-```
-
 ### Frontend
 
 ```bash
@@ -100,92 +134,67 @@ npm install
 npm run dev
 ```
 
-Variable requerida en `client/.env`:
+El frontend queda disponible normalmente en `http://localhost:5173` y el
+backend en `http://localhost:3001`.
 
-```env
-VITE_API_URL=http://localhost:3001
-```
+## Variables de entorno
 
-El frontend queda disponible normalmente en `http://localhost:5173`.
+Solo se listan los **nombres**. Los valores nunca se suben al repositorio.
 
-## Rutas principales
+### Backend (`backend/.env` en local, panel de Render en producción)
+
+| Variable | Para qué sirve |
+|---|---|
+| `MONGO_URI` | Connection string de MongoDB Atlas (incluye el nombre de la base) |
+| `CLIENT_URL` | URL del frontend permitida por CORS, sin barra final |
+| `PORT` | Solo en local. En Render la define la plataforma |
+<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: la fila siguiente -->
+| `JWT_SECRET` | Texto largo y aleatorio para firmar los tokens |
+<!-- FIN -->
+
+### Frontend (`client/.env` en local, panel de Vercel en producción)
+
+| Variable | Para qué sirve |
+|---|---|
+| `VITE_API_URL` | URL del backend, **sin barra final** |
+
+Las variables `VITE_` quedan escritas en el JavaScript del build, por eso
+nunca se guardan secretos en ellas. Si cambia `VITE_API_URL` en Vercel hay que
+hacer **Redeploy**.
+
+## API
+
+Base: `https://muebleria-j-itba.onrender.com`
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/productos` | Lista los productos |
-| GET | `/api/productos/:id` | Obtiene un producto por `_id` |
-| POST | `/api/productos` | Crea un producto |
-| PUT | `/api/productos/:id` | Actualiza un producto |
-| DELETE | `/api/productos/:id` | Elimina un producto |
+| `GET` | `/api/productos` | Lista los productos |
+| `GET` | `/api/productos/:id` | Obtiene un producto por `_id` (`404` si no existe) |
+| `POST` | `/api/productos` | Crea un producto (`201`) |
+| `PUT` | `/api/productos/:id` | Actualiza un producto |
+| `DELETE` | `/api/productos/:id` | Elimina un producto |
 
-### Cómo probar los endpoints
+<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: reemplazar la tabla anterior por esta cuando
+la protección esté en producción. Confirmar los nombres de las rutas con Guido y
+Santi antes de publicarla. -->
+<!--
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/productos` | Público | Lista los productos |
+| `GET` | `/api/productos/:id` | Público | Obtiene un producto por `_id` |
+| `POST` | `/api/productos` | Admin | Crea un producto (`201`) |
+| `PUT` | `/api/productos/:id` | Admin | Actualiza un producto |
+| `DELETE` | `/api/productos/:id` | Admin | Elimina un producto |
+| `POST` | `/api/auth/register` | Público | Registra un usuario (siempre con rol `cliente`) |
+| `POST` | `/api/auth/login` | Público | Devuelve el token y los datos del usuario |
+| `POST` | `/api/pedidos` | Usuario logueado | Crea un pedido |
+| `GET` | `/api/pedidos/mis-pedidos` | Usuario logueado | Lista los pedidos del usuario |
 
-Todas las pruebas pueden realizarse desde el navegador usando los deploys
-publicados, sin utilizar la consola.
-
-#### GET: listar productos
-
-1. Abrir el [catálogo en Vercel](https://muebleria-j-itba.vercel.app/productos).
-2. Verificar que se muestren los productos de la base de datos.
-
-Resultado esperado: el catálogo carga correctamente los productos obtenidos
-desde `GET /api/productos`, incluyendo nombre, precio, stock e imagen.
-
-#### GET: obtener un producto por ID
-
-1. Desde el catálogo, seleccionar cualquier producto.
-2. Verificar que se abra `/productos/:id` y se muestre su detalle.
-3. Esta pantalla prueba el endpoint `GET /api/productos/:id`.
-
-Resultado esperado: se muestra el producto correspondiente. Si no existe,
-la aplicación muestra el mensaje de producto no encontrado.
-
-#### POST: crear un producto
-
-1. Abrir [Crear producto](https://muebleria-j-itba.vercel.app/admin/crear-producto).
-2. Completar nombre, descripción, precio, stock e imagen.
-3. Presionar **Crear producto**.
-4. Verificar el mensaje de confirmación y que el producto aparezca en el
-   catálogo.
-
-Resultado esperado: el formulario prueba `POST /api/productos`, crea el
-producto y redirige al catálogo.
-
-Para probar validaciones, dejar el nombre vacío o ingresar un precio o stock
-negativo. El formulario debe mostrar un error y no enviar la solicitud.
-
-#### PUT: actualizar un producto
-
-1. Abrir el [catálogo publicado](https://muebleria-j-itba.vercel.app/productos).
-2. Entrar al detalle de un producto.
-3. Presionar **Editar**.
-4. Modificar uno o más campos y presionar **Guardar cambios**.
-5. Verificar el mensaje de confirmación y los datos actualizados.
-
-Resultado esperado: el formulario prueba `PUT /api/productos/:id` y redirige
-al detalle actualizado. Un precio negativo debe ser rechazado.
-
-#### DELETE: eliminar un producto
-
-1. Crear primero un producto de prueba desde [Crear
-   producto](https://muebleria-j-itba.vercel.app/admin/crear-producto), para no
-   eliminar un producto real.
-2. Abrir el detalle del producto creado.
-3. Presionar **Eliminar** y confirmar.
-4. Verificar que el producto ya no aparezca en el catálogo.
-
-Resultado esperado: se prueba `DELETE /api/productos/:id`, se muestra la
-confirmación y el producto deja de estar disponible.
-
-#### Flujo completo recomendado
-
-1. Abrir el [catálogo publicado](https://muebleria-j-itba.vercel.app/productos).
-2. Crear un producto desde el [formulario de
-   alta](https://muebleria-j-itba.vercel.app/admin/crear-producto).
-3. Abrir su detalle y comprobar sus datos.
-4. Editarlo desde el botón **Editar**.
-5. Eliminarlo desde el botón **Eliminar**.
-6. Volver al catálogo y verificar que ya no aparezca.
+Las rutas que no son públicas requieren el encabezado
+`Authorization: Bearer <token>`. Sin token responden `401`; con un token de
+cliente en una ruta de admin responden `403`. Las respuestas nunca incluyen la
+contraseña de los usuarios.
+-->
 
 ## Rutas del frontend
 
@@ -195,6 +204,53 @@ confirmación y el producto deja de estar disponible.
 - `/contacto`
 - `/admin/crear-producto`
 - `/admin/editar-producto/:id`
+<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: las líneas siguientes (borrar solo las que falten) -->
+- `/login` y `/registro`
+- `/perfil` y `/mis-pedidos` (requieren sesión)
+<!-- FIN -->
+
+## Cómo probar el sitio publicado
+
+Todas las pruebas se hacen desde el navegador. Si el backend estaba dormido,
+la primera carga puede tardar un minuto.
+
+### Catálogo, detalle y carrito
+
+1. Abrir el [catálogo](https://muebleria-j-itba.vercel.app/productos) y
+   verificar que se muestren los productos con su imagen.
+2. Entrar al detalle de cualquier producto y verificar sus datos.
+3. Añadir un producto al carrito y verificar que el contador aumente.
+
+### Crear, editar y eliminar productos
+
+Conviene usar un producto de prueba para no modificar productos reales.
+
+1. **Crear:** desde [Crear producto](https://muebleria-j-itba.vercel.app/admin/crear-producto)
+   completar nombre, descripción, precio, stock e imagen. El producto debe
+   aparecer en el catálogo. Un nombre vacío o un precio o stock negativo debe
+   mostrar un error.
+2. **Editar:** en el detalle del producto, presionar **Editar**, modificar un
+   campo y **Guardar cambios**.
+3. **Eliminar:** en el detalle, presionar **Eliminar** y confirmar. El producto
+   debe desaparecer del catálogo.
+
+<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: esta sección y agregar "iniciando sesión como admin" al paso anterior -->
+### Registro, sesión y permisos
+
+1. Registrar un usuario desde `/registro`, cerrar sesión e iniciar sesión desde
+   `/login`.
+2. Recargar la página: la sesión debe seguir activa.
+3. Entrar directo escribiendo la URL de `/login`: no debe dar 404.
+4. Con un usuario **cliente**, abrir `/admin/crear-producto`: no debe dejar
+   pasar, y los botones Editar y Eliminar no deben aparecer.
+5. Con el usuario **admin**, probar crear, editar y eliminar un producto.
+6. Con un cliente, agregar productos al carrito y presionar **Finalizar
+   compra**: el pedido aparece en `/mis-pedidos` y el carrito se vacía. Otro
+   cliente no ve ese pedido.
+
+El usuario admin de prueba se entrega por separado en la entrega de Blackboard.
+Las credenciales no se incluyen en este repositorio.
+<!-- FIN -->
 
 ## Validación
 
@@ -209,14 +265,24 @@ npm run build
 
 ## Deploy
 
-El backend puede desplegarse en Render usando `backend` como raíz y
-`npm start` como comando de inicio. Configurar `MONGO_URI`, `PORT` y
-`CLIENT_URL` como variables del servicio.
+El orden es **Atlas → Render → Vercel**: el front necesita la URL del backend
+y el backend necesita poder entrar a la base.
 
-El frontend puede desplegarse en Vercel o Netlify usando `client` como raíz.
-Configurar `VITE_API_URL` con la URL pública del backend y conservar la regla
-de reescritura SPA de `client/vercel.json` para que las rutas de React Router
-funcionen al recargar la página.
+**MongoDB Atlas.** En Network Access se permite el acceso desde cualquier IP
+(`0.0.0.0/0`). La base queda protegida por el usuario y la contraseña del
+connection string.
 
-No se deben versionar los archivos `.env`; los valores sensibles se configuran
-en cada entorno de ejecución.
+**Render (backend).**
+- Root Directory: `backend`
+- Build Command: `npm install`
+- Start Command: `npm start`
+- Variables: `MONGO_URI`, `CLIENT_URL` (URL de Vercel, sin barra final) y
+  `JWT_SECRET`. No se define `PORT`: Render la asigna sola.
+
+**Vercel (frontend).**
+- Root Directory: `client`
+- Variable: `VITE_API_URL` con la URL de Render, sin barra final.
+- `client/vercel.json` reescribe todas las rutas a `index.html`.
+
+No se versionan los archivos `.env`; los valores sensibles se configuran en
+cada entorno de ejecución.
