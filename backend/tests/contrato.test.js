@@ -1,16 +1,38 @@
 // Pruebas del contrato de Categorías. Se corren con el servidor prendido:
 //   npm run dev   (en una terminal)
 //   npm test      (en otra)
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
+import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
+
+try {
+  process.loadEnvFile();
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 
 const API = process.env.API_URL || "http://localhost:3000/api";
 const ID_QUE_NO_EXISTE = "6712f0a1c3e9a1b2c3d4e5f6";
+const JWT_SECRET = process.env.JWT_SECRET;
+const CATEGORIA_PRUEBA = `Prueba ${Date.now()}`;
+const PRODUCTO_PRUEBA = `Banco ${Date.now()}`;
+let productoCreadoId;
+assert.ok(
+  ["localhost", "127.0.0.1"].includes(new URL(API).hostname),
+  "Las pruebas de contrato solo se deben ejecutar contra el backend local.",
+);
+const TOKEN_ADMIN = JWT_SECRET
+  ? jwt.sign({ id: "contrato-admin", rol: "admin" }, JWT_SECRET)
+  : null;
 
-async function pedir(metodo, ruta, body) {
+async function pedir(metodo, ruta, body, token) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
   const respuesta = await fetch(API + ruta, {
     method: metodo,
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   const datos = await respuesta.json();
@@ -31,7 +53,7 @@ test("GET /categorias → 200 con una lista de categorías", async () => {
 });
 
 test("POST /categorias → 201; repetida → 409; sin nombre → 400", async () => {
-  const nombre = `Prueba ${Date.now()}`;
+  const nombre = CATEGORIA_PRUEBA;
   const creada = await pedir("POST", "/categorias", { nombre });
   assert.equal(creada.status, 201);
   assert.equal(creada.datos.nombre, nombre);
@@ -94,39 +116,64 @@ test("GET /productos/:id → el detalle también trae la categoría con nombre",
 });
 
 test("POST /productos con una categoría que no existe → 400", async () => {
+  assert.ok(TOKEN_ADMIN, "JWT_SECRET debe estar configurado para probar escrituras admin.");
   const { status, datos } = await pedir("POST", "/productos", {
     nombre: "Mesa fantasma",
     precio: 1000,
     categoria: ID_QUE_NO_EXISTE,
-  });
+  }, TOKEN_ADMIN);
   assert.equal(status, 400);
   assert.ok(datos.error, "responde { error }");
 });
 
 test('POST /productos con categoria "abc" → 400 (no 500)', async () => {
+  assert.ok(TOKEN_ADMIN, "JWT_SECRET debe estar configurado para probar escrituras admin.");
   const { status } = await pedir("POST", "/productos", {
     nombre: "Mesa rara",
     precio: 1000,
     categoria: "abc",
-  });
+  }, TOKEN_ADMIN);
   assert.equal(status, 400);
 });
 
 test("POST /productos con una categoría válida → 201 y guarda la referencia", async () => {
+  assert.ok(TOKEN_ADMIN, "JWT_SECRET debe estar configurado para probar escrituras admin.");
   const { datos: categorias } = await pedir("GET", "/categorias");
   assert.ok(
     Array.isArray(categorias) && categorias.length,
     "GET /categorias no devuelve categorías",
   );
   const { status, datos } = await pedir("POST", "/productos", {
-    nombre: `Banco ${Date.now()}`,
+    nombre: PRODUCTO_PRUEBA,
     precio: 50000,
     categoria: categorias[0]._id,
-  });
+  }, TOKEN_ADMIN);
   assert.equal(status, 201);
+  productoCreadoId = datos._id;
   assert.equal(
     String(datos.categoria?._id ?? datos.categoria),
     categorias[0]._id,
   );
-  await pedir("DELETE", `/productos/${datos._id}`);
+  await pedir("DELETE", `/productos/${datos._id}`, undefined, TOKEN_ADMIN);
+});
+
+after(async () => {
+  if (!process.env.MONGO_URI) return;
+
+  await mongoose.connect(process.env.MONGO_URI);
+  try {
+    if (productoCreadoId && mongoose.isValidObjectId(productoCreadoId)) {
+      await mongoose.connection.collection("products").deleteOne({
+        _id: new mongoose.Types.ObjectId(productoCreadoId),
+      });
+    }
+    await mongoose.connection
+      .collection("products")
+      .deleteOne({ nombre: PRODUCTO_PRUEBA });
+    await mongoose.connection
+      .collection("categorias")
+      .deleteOne({ nombre: CATEGORIA_PRUEBA });
+  } finally {
+    await mongoose.disconnect();
+  }
 });
