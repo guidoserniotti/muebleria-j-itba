@@ -200,6 +200,7 @@ confirmación y el producto deja de estar disponible.
 - `/productos`
 - `/productos/:id`
 - `/carrito`
+- `/mis-pedidos`
 - `/contacto`
 - `/admin/crear-producto`
 - `/admin/editar-producto/:id`

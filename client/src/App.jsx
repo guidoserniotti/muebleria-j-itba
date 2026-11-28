@@ -9,6 +9,7 @@ import Contacto from './pages/Contacto';
 import CrearProducto from './pages/CrearProducto';
 import EditProduct from './components/EditProduct';
 import Carrito from './pages/Carrito';
+import MisPedidos from './pages/MisPedidos';
 import NotFound from './pages/NotFound';
 
 function App() {
@@ -53,6 +54,7 @@ function App() {
               />
             }
           />
+          <Route path="/mis-pedidos" element={<MisPedidos />} />
           <Route
              path="/productos/:id"
              element={<ProductoDetalle onAgregarAlCarrito={agregarAlCarrito} />}

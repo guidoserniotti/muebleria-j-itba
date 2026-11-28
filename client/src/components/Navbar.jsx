@@ -14,6 +14,7 @@ function Navbar({ cartCount }) {
         <ul>
           <li><NavLink to="/" end>Inicio</NavLink></li>
           <li><NavLink to="/productos">Catálogo</NavLink></li>
+          <li><NavLink to="/mis-pedidos">Mis pedidos</NavLink></li>
           <li><NavLink to="/contacto">Contacto</NavLink></li>
         </ul>
       </nav>
