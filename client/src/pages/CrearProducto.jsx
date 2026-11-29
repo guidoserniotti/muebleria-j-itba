@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ProductForm from '../components/ProductForm.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { API_URL } from '../config.js';
 
 function CrearProducto() {
   const navigate = useNavigate();
+  const { token } = useAuth();
   const [errores, setErrores] = useState([]);
   const [exito, setExito] = useState(false);
 
@@ -13,7 +15,10 @@ function CrearProducto() {
     try {
       const res = await fetch(`${API_URL}/api/productos`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(datos),
       });
 

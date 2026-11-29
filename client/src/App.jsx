@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
 import Inicio from './pages/Inicio';
 import Catalogo from './pages/Catalogo';
 import ProductoDetalle from './pages/ProductoDetalle';
@@ -10,9 +12,11 @@ import CrearProducto from './pages/CrearProducto';
 import EditProduct from './components/EditProduct';
 import Carrito from './pages/Carrito';
 import MisPedidos from './pages/MisPedidos';
+import Perfil from './pages/Perfil';
 import NotFound from './pages/NotFound';
 import Login from './pages/Login';
 import Registro from './pages/Registro';
+
 function App() {
   const [carrito, setCarrito] = useState([]);
 
@@ -55,14 +59,43 @@ function App() {
               />
             }
           />
-          <Route path="/mis-pedidos" element={<MisPedidos />} />
           <Route
-             path="/productos/:id"
-             element={<ProductoDetalle onAgregarAlCarrito={agregarAlCarrito} />}
+            path="/mis-pedidos"
+            element={
+              <ProtectedRoute>
+                <MisPedidos />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/perfil"
+            element={
+              <ProtectedRoute>
+                <Perfil />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/productos/:id"
+            element={<ProductoDetalle onAgregarAlCarrito={agregarAlCarrito} />}
           />
           <Route path="/contacto" element={<Contacto />} />
-          <Route path="/admin/crear-producto" element={<CrearProducto />} />
-          <Route path="/admin/editar-producto/:id" element={<EditProduct />} />
+          <Route
+            path="/admin/crear-producto"
+            element={
+              <AdminRoute>
+                <CrearProducto />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/editar-producto/:id"
+            element={
+              <AdminRoute>
+                <EditProduct />
+              </AdminRoute>
+            }
+          />
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
           <Route path="*" element={<NotFound />} />
