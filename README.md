@@ -4,10 +4,8 @@ Proyecto fullstack desarrollado para el curso de ITBA. Hermanos Jota es una
 mueblería online con catálogo de muebles para distintos ambientes del hogar:
 permite consultar productos, ver su detalle, contactar al negocio y gestionar
 un carrito de compras.
-<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: la frase siguiente -->
 También incluye registro e inicio de sesión de usuarios, pedidos a nombre del
 cliente y un panel de administración para crear, editar y eliminar productos.
-<!-- FIN -->
 
 ## Equipo
 
@@ -36,9 +34,7 @@ Ejemplo de endpoint público: https://muebleria-j-itba.onrender.com/api/producto
 - **Frontend:** React 19, JavaScript, Vite 8, React Router y CSS.
 - **Backend:** Node.js, Express 5 y módulos ES.
 - **Base de datos:** MongoDB Atlas con Mongoose.
-<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: la línea siguiente -->
-- **Autenticación:** JWT (jsonwebtoken) y bcrypt para las contraseñas.
-<!-- FIN -->
+- **Autenticación:** JWT (jsonwebtoken) y bcryptjs para las contraseñas.
 - **Comunicación:** CORS y API REST en JSON.
 - **Calidad y desarrollo:** ESLint y Nodemon.
 - **Deploy:** Render (backend), Vercel (frontend) y Atlas (base de datos).
@@ -53,17 +49,15 @@ variables de entorno:
   funcione al recargar.
 - **Backend (Render):** Express. Expone la API REST, se conecta a la base con
   `MONGO_URI` y acepta pedidos del frontend según `CLIENT_URL` (CORS).
-- **Base de datos (MongoDB Atlas):** guarda los datos del sitio. Acepta
-  conexiones desde cualquier IP, porque Render no tiene IP fija en el plan
-  gratis; la protegen el usuario y la contraseña del connection string.
+- **Base de datos (MongoDB Atlas):** guarda productos, usuarios y pedidos. El
+  acceso depende de la configuración de Network Access y las credenciales de
+  `MONGO_URI`.
 
-<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: el párrafo siguiente -->
 **Flujo de autenticación:** el usuario se registra o inicia sesión, el backend
 devuelve un JWT firmado con `JWT_SECRET`, el frontend lo guarda y lo envía en el
 header `Authorization: Bearer <token>`. Las rutas protegidas verifican el token
 y, para crear, editar o eliminar productos, también el rol `admin`. Las
 contraseñas se guardan hasheadas.
-<!-- FIN -->
 
 ## Funcionalidades
 
@@ -77,7 +71,6 @@ contraseñas se guardan hasheadas.
 - Crear, editar y eliminar productos desde el sitio.
 - Middleware de logging de solicitudes con fecha, método y URL.
 - Manejo de rutas inexistentes y errores internos en el backend.
-<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: las líneas siguientes (borrar solo las que falten) -->
 - Registro e inicio de sesión. La sesión se mantiene al recargar y se puede
   cerrar con Logout.
 - Dos roles: `cliente` y `admin`. Crear, editar y eliminar productos es solo
@@ -85,7 +78,6 @@ contraseñas se guardan hasheadas.
 - Rutas protegidas: `/perfil`, `/mis-pedidos` y `/admin/*`.
 - Finalizar compra con usuario logueado: el pedido se calcula en el backend con
   los precios de la base, queda asociado al usuario y vacía el carrito.
-<!-- FIN -->
 
 ## Estructura
 
@@ -148,9 +140,7 @@ Solo se listan los **nombres**. Los valores nunca se suben al repositorio.
 | `MONGO_URI` | Connection string de MongoDB Atlas (incluye el nombre de la base) |
 | `CLIENT_URL` | URL del frontend permitida por CORS, sin barra final |
 | `PORT` | Solo en local. En Render la define la plataforma |
-<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: la fila siguiente -->
 | `JWT_SECRET` | Texto largo y aleatorio para firmar los tokens |
-<!-- FIN -->
 
 ### Frontend (`client/.env` en local, panel de Vercel en producción)
 
@@ -166,35 +156,30 @@ hacer **Redeploy**.
 
 Base: `https://muebleria-j-itba.onrender.com`
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| `GET` | `/api/productos` | Lista los productos |
-| `GET` | `/api/productos/:id` | Obtiene un producto por `_id` (`404` si no existe) |
-| `POST` | `/api/productos` | Crea un producto (`201`) |
-| `PUT` | `/api/productos/:id` | Actualiza un producto |
-| `DELETE` | `/api/productos/:id` | Elimina un producto |
-
-<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: reemplazar la tabla anterior por esta cuando
-la protección esté en producción. Confirmar los nombres de las rutas con Guido y
-Santi antes de publicarla. -->
-<!--
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | `GET` | `/api/productos` | Público | Lista los productos |
-| `GET` | `/api/productos/:id` | Público | Obtiene un producto por `_id` |
+| `GET` | `/api/productos/:id` | Público | Obtiene un producto (`404` si no existe) |
 | `POST` | `/api/productos` | Admin | Crea un producto (`201`) |
 | `PUT` | `/api/productos/:id` | Admin | Actualiza un producto |
 | `DELETE` | `/api/productos/:id` | Admin | Elimina un producto |
-| `POST` | `/api/auth/register` | Público | Registra un usuario (siempre con rol `cliente`) |
-| `POST` | `/api/auth/login` | Público | Devuelve el token y los datos del usuario |
-| `POST` | `/api/pedidos` | Usuario logueado | Crea un pedido |
-| `GET` | `/api/pedidos/mis-pedidos` | Usuario logueado | Lista los pedidos del usuario |
+| `GET` | `/api/categorias` | Público | Lista las categorías |
+| `GET` | `/api/categorias/:id` | Público | Obtiene una categoría |
+| `POST` | `/api/auth/register` | Público | Registra un usuario con rol `cliente` |
+| `POST` | `/api/auth/login` | Público | Inicia sesión y devuelve token y usuario |
+| `GET` | `/api/usuarios/perfil` | Usuario | Devuelve el perfil autenticado |
+| `POST` | `/api/pedidos` | Usuario | Crea un pedido con precios de la base |
+| `GET` | `/api/pedidos/mis-pedidos` | Usuario | Lista los pedidos del usuario |
 
-Las rutas que no son públicas requieren el encabezado
-`Authorization: Bearer <token>`. Sin token responden `401`; con un token de
-cliente en una ruta de admin responden `403`. Las respuestas nunca incluyen la
-contraseña de los usuarios.
--->
+`POST /api/pedidos` recibe `{ "items": [{ "productoId": "...", "cantidad": 1 }] }`.
+El usuario se obtiene del token; el servidor guarda el nombre y precio de cada
+producto y calcula el total con los precios de la base. Las rutas protegidas
+reciben `Authorization: Bearer <token>`. Las escrituras de productos requieren
+rol `admin`.
+
+Las rutas protegidas responden `401` sin un token válido y las rutas de
+administración `403` para clientes. Las respuestas de usuario no incluyen el
+hash de contraseña.
 
 ## Rutas del frontend
 
@@ -202,12 +187,10 @@ contraseña de los usuarios.
 - `/productos`
 - `/productos/:id`
 - `/contacto`
-- `/admin/crear-producto`
-- `/admin/editar-producto/:id`
-<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: las líneas siguientes (borrar solo las que falten) -->
+- `/carrito`
 - `/login` y `/registro`
 - `/perfil` y `/mis-pedidos` (requieren sesión)
-<!-- FIN -->
+- `/admin/crear-producto` y `/admin/editar-producto/:id` (requieren rol admin)
 
 ## Cómo probar el sitio publicado
 
@@ -234,7 +217,6 @@ Conviene usar un producto de prueba para no modificar productos reales.
 3. **Eliminar:** en el detalle, presionar **Eliminar** y confirmar. El producto
    debe desaparecer del catálogo.
 
-<!-- BORRAR SI NO ESTÁ IMPLEMENTADO: esta sección y agregar "iniciando sesión como admin" al paso anterior -->
 ### Registro, sesión y permisos
 
 1. Registrar un usuario desde `/registro`, cerrar sesión e iniciar sesión desde
@@ -250,7 +232,6 @@ Conviene usar un producto de prueba para no modificar productos reales.
 
 El usuario admin de prueba se entrega por separado en la entrega de Blackboard.
 Las credenciales no se incluyen en este repositorio.
-<!-- FIN -->
 
 ## Validación
 
@@ -268,9 +249,8 @@ npm run build
 El orden es **Atlas → Render → Vercel**: el front necesita la URL del backend
 y el backend necesita poder entrar a la base.
 
-**MongoDB Atlas.** En Network Access se permite el acceso desde cualquier IP
-(`0.0.0.0/0`). La base queda protegida por el usuario y la contraseña del
-connection string.
+**MongoDB Atlas.** Configurar Network Access para que el backend pueda
+conectarse; guardar las credenciales únicamente en `MONGO_URI`.
 
 **Render (backend).**
 - Root Directory: `backend`
