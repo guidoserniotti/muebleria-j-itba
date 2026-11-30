@@ -1,8 +1,8 @@
 # Spec: Autenticación de usuarios (backend)
 
-Mueblería Hermanos Jota · Sprint 7
+Mueblería Hermanos Jota · Sprint 8
 
-Esta spec es la **fuente de verdad**. Si el código, el campus o lo que diga el agente no coincide con lo que dice acá, manda la spec. Las pruebas de `tests/auth.test.cjs` verifican exactamente esto.
+Esta spec define el contrato de autenticación consumido por el frontend. Las pruebas de `tests/auth.test.cjs` conservan la compatibilidad con las rutas históricas; `tests/auth-contract.test.cjs` verifica las rutas actuales.
 
 ## Para qué
 
@@ -39,18 +39,18 @@ Con `timestamps: true`.
 
 ## Contrato
 
-Todas las respuestas son JSON. Los errores usan el mismo formato que ya usa su proyecto (en la Mueblería de clase: `{ "mensaje": "..." }`).
+Todas las respuestas son JSON. Los errores usan `{ "error": "..." }`.
 
 | Método y ruta                 | Acceso    | Éxito                                                         | Errores                                                                      |
 | ----------------------------- | --------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `POST /api/usuarios/registro` | público   | **201** con `{ _id, nombre, email, rol }`                     | **400** si falta nombre, email o password · **409** si el email ya existe    |
-| `POST /api/usuarios/login`    | público   | **200** con `{ token, usuario: { _id, nombre, email, rol } }` | **400** si falta email o password · **401** si las credenciales no coinciden |
+| `POST /api/auth/register`     | público   | **201** con `{ token, usuario: { id, nombre, email, rol } }`  | **400** si falta nombre, email o password · **409** si el email ya existe    |
+| `POST /api/auth/login`        | público   | **200** con `{ token, usuario: { id, nombre, email, rol } }`  | **400** si falta email o password · **401** si las credenciales no coinciden |
 | `GET /api/usuarios/perfil`    | con token | **200** con `{ _id, nombre, email, rol }`                     | **401** sin token, con token mal formado, inválido o vencido                 |
 | `POST /api/productos`         | admin     | lo que ya tenían (201)                                        | **401** sin token · **403** con token de cliente                             |
 | `PUT /api/productos/:id`      | admin     | lo que ya tenían                                              | **401** · **403**                                                            |
 | `DELETE /api/productos/:id`   | admin     | lo que ya tenían                                              | **401** · **403**                                                            |
 
-Los `GET` de productos siguen **públicos**.
+Las rutas históricas `POST /api/usuarios/registro` y `POST /api/usuarios/login` se conservan temporalmente para compatibilidad. Los `GET` de productos siguen **públicos**.
 
 ## Reglas
 
@@ -66,15 +66,9 @@ Los `GET` de productos siguen **públicos**.
 
 Una fase por pedido al agente. Después de cada fase: leer el diff, aceptar y correr `npm run test:auth`.
 
-### Fase 1: modelo y registro
+### Registro y login del frontend
 
-`models/Usuario.js` y `POST /api/usuarios/registro` en `routes/usuarios.js`, montado en `/api/usuarios`.
-**Al terminar pasan las pruebas 1 a 4.**
-
-### Fase 2: login y token
-
-`POST /api/usuarios/login` con `bcrypt.compare` y `jwt.sign`.
-**Al terminar pasan las pruebas 1 a 6.**
+`POST /api/auth/register` y `POST /api/auth/login` comparten el modelo `Usuario`, el hash bcrypt y la firma JWT. Registro devuelve un token al crear el usuario; el rol siempre es `cliente`. Las rutas antiguas de `/api/usuarios` se mantienen para no romper las pruebas y clientes existentes.
 
 ### Fase 3: middleware y ruta protegida
 
