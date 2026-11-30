@@ -4,9 +4,10 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test tests/contrato.test.js",
+    "test": "node --test",
     "test:auth": "node --test tests/auth.test.cjs",
     "test:auth-contract": "node --test tests/auth-contract.test.cjs",
+    "test:product-authz": "node --test tests/product-authz.test.js",
     "start": "node server.js",
     "dev": "node --env-file=.env --watch server.js",
     "seed": "node --env-file=.env seed.js"
