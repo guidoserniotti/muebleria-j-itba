@@ -62,7 +62,8 @@ contraseñas se guardan hasheadas.
 - Productos con nombre, precio, descripción, imagen y stock.
 - Vista de detalle de producto con opción de añadir al carrito y confirmación
   visual de la acción.
-- Carrito de compras con contador en la barra de navegación.
+- Carrito de compras compartido mediante Context API, con contador en la barra
+  de navegación.
 - Formulario de contacto con validación de nombre, email y mensaje.
 - Crear, editar y eliminar productos desde el sitio.
 - Middleware de logging de solicitudes con fecha, método y URL.
