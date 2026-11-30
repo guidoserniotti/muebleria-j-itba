@@ -14,11 +14,14 @@ function Navbar({ cartCount }) {
         <ul>
           <li><NavLink to="/" end>Inicio</NavLink></li>
           <li><NavLink to="/productos">Catálogo</NavLink></li>
+          <li><NavLink to="/mis-pedidos">Mis pedidos</NavLink></li>
           <li><NavLink to="/contacto">Contacto</NavLink></li>
         </ul>
       </nav>
       <div className="cart-container">
-        <a href="#" id="cart-icon">🛒</a>
+        <Link to="/carrito" id="cart-icon" aria-label="Ver carrito">
+          🛒
+        </Link>
         <span id="cart-count">{cartCount}</span>
       </div>
     </header>

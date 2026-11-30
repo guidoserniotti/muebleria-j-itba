@@ -25,10 +25,6 @@ cliente y un panel de administración para crear, editar y eliminar productos.
 
 Ejemplo de endpoint público: https://muebleria-j-itba.onrender.com/api/productos
 
-> **Aviso:** el backend está en el plan gratis de Render. Si pasa 15 minutos
-> sin pedidos, el servicio se duerme y **la primera carga puede tardar
-> alrededor de un minuto**. No es un error: después responde normal.
-
 ## Tecnologías
 
 - **Frontend:** React 19, JavaScript, Vite 8, React Router y CSS.
@@ -164,7 +160,7 @@ Base: `https://muebleria-j-itba.onrender.com`
 | `PUT` | `/api/productos/:id` | Admin | Actualiza un producto |
 | `DELETE` | `/api/productos/:id` | Admin | Elimina un producto |
 | `GET` | `/api/categorias` | Público | Lista las categorías |
-| `GET` | `/api/categorias/:id` | Público | Obtiene una categoría |
+| `POST` | `/api/categorias` | Público | Crea una categoría |
 | `POST` | `/api/auth/register` | Público | Registra un usuario con rol `cliente` |
 | `POST` | `/api/auth/login` | Público | Inicia sesión y devuelve token y usuario |
 | `GET` | `/api/usuarios/perfil` | Usuario | Devuelve el perfil autenticado |
@@ -186,8 +182,8 @@ hash de contraseña.
 - `/`
 - `/productos`
 - `/productos/:id`
-- `/contacto`
 - `/carrito`
+- `/contacto`
 - `/login` y `/registro`
 - `/perfil` y `/mis-pedidos` (requieren sesión)
 - `/admin/crear-producto` y `/admin/editar-producto/:id` (requieren rol admin)
@@ -230,8 +226,8 @@ Conviene usar un producto de prueba para no modificar productos reales.
    compra**: el pedido aparece en `/mis-pedidos` y el carrito se vacía. Otro
    cliente no ve ese pedido.
 
-El usuario admin de prueba se entrega por separado en la entrega de Blackboard.
-Las credenciales no se incluyen en este repositorio.
+Compartir las credenciales del usuario admin por el canal de entrega indicado;
+no incluirlas en este repositorio.
 
 ## Validación
 
