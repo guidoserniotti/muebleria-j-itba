@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { API_URL } from '../config';
+import { useCart } from '../context/CartContext';
 
 function leerSesion() {
   try {
@@ -15,7 +16,8 @@ function leerSesion() {
   return { token: null, usuario: null };
 }
 
-function Carrito({ carrito, onVaciarCarrito }) {
+function Carrito() {
+  const { carrito, vaciarCarrito } = useCart();
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -60,7 +62,7 @@ function Carrito({ carrito, onVaciarCarrito }) {
         throw new Error(data.error || 'No se pudo finalizar la compra');
       }
 
-      onVaciarCarrito();
+      vaciarCarrito();
       setMensaje('¡Compra finalizada! Tu pedido se guardó correctamente.');
     } catch (requestError) {
       setError(

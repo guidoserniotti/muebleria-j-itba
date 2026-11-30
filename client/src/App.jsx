@@ -1,7 +1,7 @@
-import { useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import { useCart } from './context/CartContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import Inicio from './pages/Inicio';
@@ -18,30 +18,7 @@ import Login from './pages/Login';
 import Registro from './pages/Registro';
 
 function App() {
-  const [carrito, setCarrito] = useState([]);
-
-  const agregarAlCarrito = (producto) => {
-    setCarrito((carritoActual) => {
-      const productoExistente = carritoActual.find(
-        (item) => item._id === producto._id,
-      );
-
-      if (!productoExistente) {
-        return [...carritoActual, { ...producto, cantidad: 1 }];
-      }
-
-      return carritoActual.map((item) =>
-        item._id === producto._id
-          ? { ...item, cantidad: (item.cantidad ?? 1) + 1 }
-          : item,
-      );
-    });
-  };
-
-  const cartCount = carrito.reduce(
-    (cantidad, producto) => cantidad + (producto.cantidad ?? 1),
-    0,
-  );
+  const { agregarAlCarrito, cartCount } = useCart();
 
   return (
     <div className="App">
@@ -50,15 +27,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/productos" element={<Catalogo />} />
-          <Route
-            path="/carrito"
-            element={
-              <Carrito
-                carrito={carrito}
-                onVaciarCarrito={() => setCarrito([])}
-              />
-            }
-          />
+          <Route path="/carrito" element={<Carrito />} />
           <Route
             path="/mis-pedidos"
             element={
