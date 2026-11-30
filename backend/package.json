@@ -4,7 +4,11 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"No hay tests en el backend todavia\" && exit 0",
+    "test": "node --test",
+    "test:auth": "node --test tests/auth.test.cjs",
+    "test:auth-contract": "node --test tests/auth-contract.test.cjs",
+    "test:auth-regression": "node --test tests/auth-regression.test.cjs",
+    "test:product-authz": "node --test tests/product-authz.test.js",
     "start": "node server.js",
     "dev": "node --env-file=.env --watch server.js",
     "seed": "node --env-file=.env seed.js"
@@ -18,9 +22,11 @@
     "npm": ">=10.0.0"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.9",
     "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.4"
   },
   "devDependencies": {
