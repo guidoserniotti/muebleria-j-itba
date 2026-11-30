@@ -1,7 +1,16 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import logo from '../img/logo.svg';
 
 function Navbar({ cartCount }) {
+  const { usuario, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
   return (
     <header>
       <div className="logo">
@@ -14,8 +23,38 @@ function Navbar({ cartCount }) {
         <ul>
           <li><NavLink to="/" end>Inicio</NavLink></li>
           <li><NavLink to="/productos">Catálogo</NavLink></li>
-          <li><NavLink to="/mis-pedidos">Mis pedidos</NavLink></li>
           <li><NavLink to="/contacto">Contacto</NavLink></li>
+
+          {usuario ? (
+            <>
+              <li><NavLink to="/mis-pedidos">Mis pedidos</NavLink></li>
+              {usuario.rol === 'admin' && (
+                <li><NavLink to="/admin/crear-producto">Crear producto</NavLink></li>
+              )}
+              <li><NavLink to="/perfil">{usuario.nombre}</NavLink></li>
+              <li>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  style={{
+                    background: 'transparent',
+                    border: '1px solid currentColor',
+                    color: 'inherit',
+                    padding: '4px 10px',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Logout
+                </button>
+              </li>
+            </>
+          ) : (
+            <>
+              <li><NavLink to="/login">Login</NavLink></li>
+              <li><NavLink to="/registro">Registro</NavLink></li>
+            </>
+          )}
         </ul>
       </nav>
       <div className="cart-container">

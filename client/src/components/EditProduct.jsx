@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { API_URL } from '../config.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import ProductForm from './ProductForm.jsx';
 
 export default function EditProduct() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { token } = useAuth();
   const [producto, setProducto] = useState(null);
   const [error, setError] = useState(null);
   const [guardado, setGuardado] = useState(false);
@@ -21,7 +23,7 @@ export default function EditProduct() {
         setError(err.message);
       }
     };
-    
+
     if (id) {
       fetchProducto();
     }
@@ -34,7 +36,10 @@ export default function EditProduct() {
     try {
       const response = await fetch(`${API_URL}/api/productos/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(datosActualizados),
       });
 
@@ -71,7 +76,11 @@ export default function EditProduct() {
         onSubmit={handleUpdate}
         textoBoton="Actualizar producto"
       />
-      <button className="product-form-page__cancel" onClick={() => navigate('/productos')}>
+      <button
+        type="button"
+        className="product-form-page__cancel"
+        onClick={() => navigate('/productos')}
+      >
         Cancelar y volver
       </button>
     </div>
