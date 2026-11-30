@@ -1,15 +1,21 @@
 .contact-form {
   max-width: 28rem;
   margin: 2rem auto;
-  padding: 0 1rem;
+  padding: 2rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   text-align: left;
+  background: #fffaf5;
+  border: 1px solid rgb(160 82 45 / 18%);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(65 39 26 / 12%);
 }
 
 .contact-form h2 {
   margin: 0 0 0.25rem;
+  color: var(--color-primary);
+  text-align: center;
 }
 
 .contact-form__field {
@@ -36,10 +42,25 @@
 }
 
 .contact-form button {
-  align-self: flex-start;
-  padding: 0.55rem 1.25rem;
+  align-self: stretch;
+  min-height: 2.75rem;
+  color: white;
+  background: var(--color-primary);
+  border: 0;
+  border-radius: 6px;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.contact-form button:hover:not(:disabled) {
+  background: #824225;
+}
+
+.contact-form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
 }
 
 .contact-form__error {
@@ -52,4 +73,61 @@
   margin: 0;
   color: #2e7d32;
   font-weight: 600;
+}
+
+.contact-form--auth {
+  width: calc(100% - 2rem);
+  max-width: 27rem;
+  margin: clamp(2rem, 7vh, 4rem) auto;
+  gap: 1.25rem;
+}
+
+.contact-form--auth h1 {
+  margin: 0;
+  color: var(--color-primary);
+  text-align: center;
+  font-size: clamp(1.65rem, 5vw, 2rem);
+}
+
+.contact-form--auth .contact-form__field {
+  gap: 0.45rem;
+}
+
+.contact-form--auth input {
+  width: 100%;
+  min-height: 2.75rem;
+  background: white;
+  border-color: #cdb9ac;
+}
+
+.contact-form--auth input:focus {
+  outline: 2px solid rgb(160 82 45 / 20%);
+  border-color: var(--color-primary);
+}
+
+.contact-form--auth > p:not(.contact-form__error) {
+  margin: 0;
+  text-align: center;
+}
+
+.contact-form--auth a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.contact-form--auth .contact-form__error {
+  padding: 0.65rem 0.8rem;
+  background: #fff0f0;
+  border-radius: 6px;
+}
+
+@media (max-width: 480px) {
+  .contact-form {
+    width: calc(100% - 2rem);
+    padding: 1.5rem;
+  }
+
+  .contact-form--auth {
+    margin: 1.5rem auto;
+  }
 }
