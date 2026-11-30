@@ -30,6 +30,10 @@ app.use((req, res, next) => {
 
 // Manejador de errores centralizado
 app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "JSON malformado" });
+  }
+
   if (err.name === "ValidationError") {
     const mensaje = Object.values(err.errors)[0]?.message || "Datos inválidos";
     return res.status(400).json({ error: mensaje });
